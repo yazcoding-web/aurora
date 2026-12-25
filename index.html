@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>Aurora</title>
+<style>
+@property --c1{syntax:'<color>';inherits:true;initial-value:#1b2a3a}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#2a1b3a}
+:root{
+  --c1:#1b2a3a;--c2:#2a1b3a;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --text:#f5f5f7;--muted:#9a9aa3;
+  --glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);
+  --accent:#1db954;
+  transition:--c1 1.2s var(--ease),--c2 1.2s var(--ease);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  color:var(--text);overflow:hidden;display:flex;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 700px at 10% -10%,var(--c1),transparent 65%),
+    radial-gradient(900px 700px at 100% 110%,var(--c2),transparent 60%),
+    #07070a;
+}
+button{font:inherit;color:inherit}
+
+/* ===== Sidebar ===== */
+aside{
+  width:230px;padding:28px 16px;display:flex;flex-direction:column;
+  background:rgba(0,0,0,.28);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+  border-right:1px solid var(--line);z-index:60;
+}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.03em;padding:0 10px 28px}
+.logo span{color:var(--accent)}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.nav{
+  display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;
+  border:0;background:none;color:var(--muted);border-radius:12px;font-size:14px;
+  cursor:pointer;text-align:left;transition:background .3s var(--ease),color .3s;
+}
+.nav i{font-style:normal;width:18px;text-align:center;font-size:16px}
+.nav span{flex:1}
+.nav em{font-style:normal;font-size:11px;background:var(--glass);padding:2px 7px;border-radius:999px}
+.nav:hover{color:#fff;background:var(--glass)}
+.nav.on{color:#fff;background:rgba(255,255,255,.12)}
+
+/* ===== Main ===== */
+main{flex:1;min-height:0;overflow-y:auto;padding:36px 44px 120px}
+.view{display:none}
+.view.on{display:block;animation:fade .5s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+h1{font-size:40px;letter-spacing:-.04em}
+.searchWrap{position:relative;width:min(340px,100%)}
+.searchWrap span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.searchWrap input{
+  width:100%;padding:12px 16px 12px 42px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.07);color:#fff;font-size:14px;outline:none;transition:.3s var(--ease);
+}
+.searchWrap input:focus{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.status{color:var(--muted);text-align:center;padding:60px 0;font-size:14px}
+.clear{background:var(--glass);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer}
+
+/* ===== Cards ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+.card{
+  background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:12px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:transform .5s var(--ease),background .3s;
+}
+.card:hover{transform:translateY(-5px);background:rgba(255,255,255,.11)}
+.cover{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{
+  position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;
+  border:0;background:#fff;color:#000;font-size:15px;cursor:pointer;
+  opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease);
+  box-shadow:0 8px 20px rgba(0,0,0,.4);
+}
+.card:hover .play{opacity:1;transform:none}
+.card.now .cover{outline:2px solid #fff;outline-offset:2px}
+.meta{min-width:0}
+.meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;justify-content:space-between;margin-top:8px}
+.acts button{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:color .2s}
+.acts button:hover{color:#fff}
+.acts button.on{color:#ff4d6d}
+.skel .cover{background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.04) 75%);background-size:300% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+
+/* ===== Queue ===== */
+.qrow{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;cursor:pointer;transition:background .2s}
+.qrow:hover{background:var(--glass)}
+.qrow.now{background:rgba(255,255,255,.1)}
+.qrow .n{width:24px;color:var(--muted);font-size:13px;text-align:center}
+.qthumb{width:44px;height:44px;border-radius:10px;flex-shrink:0}
+.qrow .meta{flex:1}
+.qrow button{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;font-size:14px}
+.qrow button:hover{color:#fff}
+
+/* ===== Dynamic Island ===== */
+#island{
+  position:fixed;top:14px;left:50%;z-index:100;width:240px;height:54px;border-radius:999px;
+  background:#000;color:#fff;overflow:hidden;
+  transform:translate(-50%,-220px);
+  box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
+  transition:transform .7s var(--ease),width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease);
+}
+#island.on{transform:translate(-50%,0)}
+#island.open{width:min(94vw,400px);height:300px;border-radius:38px}
+.compact{
+  position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 14px 0 8px;
+  cursor:pointer;transition:opacity .25s,filter .25s;
+}
+#island.open .compact{opacity:0;pointer-events:none;filter:blur(6px)}
+.thumb{width:38px;height:38px;border-radius:50%;flex-shrink:0;animation:spin 12s linear infinite}
+#island:not(.playing) .thumb{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ctext{flex:1;min-width:0}
+.ctext b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctext small{display:block;font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;transform-origin:bottom;animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.25s}
+.eq i:nth-child(3){animation-delay:.5s}
+#island:not(.playing) .eq i{animation-play-state:paused;transform:scaleY(.3)}
+@keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+
+.full{
+  position:absolute;inset:14px 20px 18px;display:flex;flex-direction:column;gap:14px;
+  opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;
+  transition:opacity .25s,transform .5s var(--ease);
+}
+#island.open .full{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .18s,transform .7s var(--ease) .1s}
+.grab{width:40px;height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin:0 auto;cursor:pointer;flex-shrink:0}
+.hero{display:flex;gap:14px;align-items:center}
+.bigArt{width:68px;height:68px;border-radius:16px;flex-shrink:0;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.hero .meta b{font-size:16px}
+.hero .meta small{font-size:13px;color:#aaa}
+.like{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:4px;flex-shrink:0}
+.like.on{color:#ff4d6d}
+.track{position:relative;height:5px;border-radius:5px;background:rgba(255,255,255,.18);cursor:pointer;touch-action:none}
+#bar{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:#fff}
+.times{display:flex;justify-content:space-between;font-size:11px;color:#999;margin-top:6px}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:24px}
+.ctrls button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;transition:transform .2s var(--ease),opacity .2s}
+.ctrls button:active{transform:scale(.82)}
+.ctrls .main{width:58px;height:58px;border-radius:50%;background:#fff;color:#000;font-size:18px;display:grid;place-items:center}
+.ctrls .tog{font-size:15px;opacity:.4}
+.ctrls .tog.on{opacity:1}
+.vol{display:flex;align-items:center;gap:10px;color:#aaa;font-size:13px}
+.vol input{flex:1;accent-color:#fff}
+
+/* ===== Toast ===== */
+#toasts{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:200;justify-items:center}
+.toast{background:rgba(30,30,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 18px;border-radius:999px;font-size:13px;white-space:nowrap;animation:tin .4s var(--ease)}
+@keyframes tin{from{opacity:0;transform:translateY(12px) scale(.96)}}
+
+/* ===== Mobile ===== */
+@media (max-width:720px){
+  body{flex-direction:column}
+  aside{position:fixed;left:0;right:0;bottom:0;width:100%;padding:6px 8px;flex-direction:row;border-right:0;border-top:1px solid var(--line)}
+  .logo{display:none}
+  .tabs{flex-direction:row;width:100%}
+  .nav{flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:8px 4px;text-align:center}
+  .nav span{flex:none}
+  .nav em{display:none}
+  main{padding:24px 18px 110px}
+  h1{font-size:30px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+  #island{width:210px}
+  #island.open{width:94vw}
+}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">Aurora<span>.</span></div>
+  <nav class="tabs">
+    <button class="nav on" data-view="explore"><i>⌕</i><span>Jelajah</span></button>
+    <button class="nav" data-view="favs"><i>♥</i><span>Favorit</span><em id="favCount">0</em></button>
+    <button class="nav" data-view="queue"><i>≡</i><span>Antrean</span><em id="qCount">0</em></button>
+  </nav>
+</aside>
+
+<main>
+  <section id="explore" class="view on">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Musik bebas lisensi</p>
+        <h1>Jelajah</h1>
+      </div>
+      <div class="searchWrap">
+        <span>⌕</span>
+        <input id="q" placeholder="Cari lagu atau artis" autocomplete="off">
+      </div>
+    </header>
+    <div id="grid" class="grid"></div>
+    <p id="status" class="status"></p>
+  </section>
+
+  <section id="favs" class="view">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Koleksimu</p>
+        <h1>Favorit</h1>
+      </div>
+    </header>
+    <div id="favGrid" class="grid"></div>
+  </section>
+
+  <section id="queue" class="view">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Berikutnya</p>
+        <h1>Antrean</h1>
+      </div>
+      <button id="clearQ" class="clear">Kosongkan</button>
+    </header>
+    <div id="qList"></div>
+  </section>
+</main>
+
+<div id="island">
+  <div class="compact" id="cTap">
+    <div class="thumb" id="thumb"></div>
+    <div class="ctext">
+      <b id="ttl"></b>
+      <small id="artist"></small>
+    </div>
+    <div class="eq"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="full">
+    <div class="grab" id="grab"></div>
+    <div class="hero">
+      <div class="bigArt" id="bigArt"></div>
+      <div class="meta">
+        <b id="bigTtl"></b>
+        <small id="bigArtist"></small>
+      </div>
+      <button class="like" id="btnLike" aria-label="Favorit">♡</button>
+    </div>
+    <div>
+      <div class="track" id="track"><div id="bar"></div></div>
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+    <div class="ctrls">
+      <button class="tog" id="btnShuf" aria-label="Acak">🔀</button>
+      <button id="btnPrev" aria-label="Sebelumnya">⏮</button>
+      <button class="main" id="btnPlay" aria-label="Putar">▶</button>
+      <button id="btnNext" aria-label="Berikutnya">⏭</button>
+      <button class="tog" id="btnRep" aria-label="Ulangi">🔁</button>
+    </div>
+    <div class="vol">🔈<input id="vol" type="range" min="0" max="1" step="0.01"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const CLIENT_ID = 'fc307b88';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}` : '0:00';
+const hueOf = str => [...String(str)].reduce((h,c) => (h*31 + c.charCodeAt(0)) % 360, 0);
+const coverBg = t => t.cover
+  ? `url('${t.cover}') center/cover`
+  : `linear-gradient(135deg,hsl(${t.hue} 65% 45%),hsl(${(t.hue+50)%360} 55% 18%))`;
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+const toast = msg => {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 2400);
+};
+const setStatus = msg => { $('#status').textContent = msg; };
+
+const audio = new Audio();
+audio.preload = 'metadata';
+audio.volume = 0.8;
+
+let favs = store.get('aurora.favs', []);
+let results = [];
+let queue = [];
+let idx = -1;
+let shuffle = false;
+let repeat = 0; // 0 off, 1 semua, 2 satu
+let controller;
+let timer;
+let lastQuery = '';
+
+const isFav = id => favs.some(f => f.id === id);
+const toTrack = t => ({
+  id: String(t.id),
+  title: t.name,
+  artist: t.artist_name,
+  url: t.audio,
+  cover: t.album_image || t.image || '',
+  hue: hueOf(t.id)
+});
+
+/* ===== Rendering ===== */
+function cardHTML(t, list, i){
+  const liked = isFav(t.id);
+  const now = queue[idx]?.id === t.id;
+  return `<article class="card${now ? ' now' : ''}" data-list="${list}" data-i="${i}">
+    <div class="cover" style="background:${coverBg(t)}">
+      ${t.cover ? `<img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.remove()">` : ''}
+      <button class="play" data-act="play" aria-label="Putar">▶</button>
+    </div>
+    <div class="meta"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div>
+    <div class="acts">
+      <button data-act="like" class="${liked ? 'on' : ''}" aria-label="Favorit">${liked ? '♥' : '♡'}</button>
+      <button data-act="queue" aria-label="Tambah ke antrean">+</button>
+    </div>
+  </art
